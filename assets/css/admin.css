@@ -1,0 +1,48 @@
+/* Agency Lead Bridge: settings page. */
+
+.agency-lead-bridge-admin__status {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem 2.5rem;
+}
+
+.agency-lead-bridge-admin__status dt {
+	color: #50575e;
+}
+
+.agency-lead-bridge-admin__status dd {
+	margin: 0.25rem 0 0;
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+.agency-lead-bridge-admin__services {
+	border-collapse: collapse;
+}
+
+.agency-lead-bridge-admin__services th,
+.agency-lead-bridge-admin__services td {
+	width: auto;
+	padding: 0 0.5rem 0.5rem 0;
+}
+
+.agency-lead-bridge-admin__services input[type="text"] {
+	width: 16rem;
+	max-width: 100%;
+}
+
+.agency-lead-bridge-admin__services input[type="number"] {
+	width: 7rem;
+	max-width: 100%;
+}
+
+.agency-lead-bridge-admin__log {
+	margin-bottom: 1rem;
+	overflow-x: auto;
+}
+
+.agency-lead-bridge-admin__log pre {
+	max-width: 36rem;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
