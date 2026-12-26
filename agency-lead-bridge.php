@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Agency Lead Bridge
  * Description:       A lead form with an instant self-pay estimate that delivers every lead to a Make.com webhook.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.4
  * Requires PHP:      8.2
  * Author:            Diego Facundo
@@ -19,7 +19,7 @@ namespace AgencyLeadBridge;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION     = '1.0.0';
+const VERSION     = '1.1.0';
 const PLUGIN_FILE = __FILE__;
 
 // Maps AgencyLeadBridge\Rest_Controller to includes/class-rest-controller.php.

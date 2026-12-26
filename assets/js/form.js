@@ -5,6 +5,9 @@
 	'use strict';
 
 	const REQUEST_TIMEOUT_MS = 20000;
+	const COUNT_MS = 300;
+
+	const reducedMotion = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 
 	const usd = new Intl.NumberFormat( 'en-US', {
 		style: 'currency',
@@ -25,8 +28,14 @@
 		const submitButton = role( 'submit' );
 		const sampleButton = role( 'sample' );
 		const estimate = role( 'estimate' );
+		const estimateFinal = role( 'estimate-final' );
 		const result = role( 'result' );
 		let sending = false;
+		let shownRange = null;
+		let countFrame = 0;
+
+		// The order on screen, so focus goes to the first problem the visitor sees.
+		const fieldNames = Array.from( form.elements, ( { name } ) => name ).filter( ( name ) => name in fieldMessages );
 
 		const formatRange = ( { min, max } ) =>
 			text.range.replace( '%1$s', usd.format( min ) ).replace( '%2$s', usd.format( max ) );
@@ -35,10 +44,56 @@
 		function updateEstimate() {
 			const { min, max } = field( 'serviceType' ).selectedOptions[ 0 ]?.dataset ?? {};
 			const { percent } = field( 'urgency' ).selectedOptions[ 0 ]?.dataset ?? {};
-			estimate.textContent =
-				min && max && percent
-					? formatRange( { min: adjust( +min, +percent ), max: adjust( +max, +percent ) } )
-					: text.choose;
+			if ( min && max && percent ) {
+				const range = { min: adjust( +min, +percent ), max: adjust( +max, +percent ) };
+				showEstimate( formatRange( range ), range );
+			} else if ( min && max ) {
+				showEstimate( text.urgency, null );
+			} else {
+				showEstimate( percent ? text.service : text.choose, null );
+			}
+		}
+
+		// Counts from the price on screen to the new one. Screen readers only get the final text.
+		function showEstimate( finalText, range ) {
+			if ( estimateFinal.textContent === finalText ) {
+				return;
+			}
+			estimateFinal.textContent = finalText;
+			window.cancelAnimationFrame( countFrame );
+
+			if ( ! range || ! shownRange || reducedMotion.matches ) {
+				shownRange = range;
+				estimate.textContent = finalText;
+				return;
+			}
+
+			const from = shownRange;
+			let start;
+			const step = ( now ) => {
+				start ??= now;
+				const progress = Math.min( ( now - start ) / COUNT_MS, 1 );
+				if ( progress === 1 ) {
+					shownRange = range;
+					estimate.textContent = finalText;
+					return;
+				}
+				const eased = 1 - ( 1 - progress ) ** 3;
+				const between = ( key ) => Math.round( from[ key ] + ( range[ key ] - from[ key ] ) * eased );
+				shownRange = { min: between( 'min' ), max: between( 'max' ) };
+				estimate.textContent = formatRange( shownRange );
+				countFrame = window.requestAnimationFrame( step );
+			};
+			countFrame = window.requestAnimationFrame( step );
+		}
+
+		// One of: empty, ready, sending, sent, error. The styles depend on it.
+		function setState( state ) {
+			form.dataset.state = state;
+		}
+
+		function updateReadyState() {
+			setState( form.checkValidity() ? 'ready' : 'empty' );
 		}
 
 		function setFieldError( name, message ) {
@@ -54,9 +109,8 @@
 		}
 
 		function showFieldErrors( errors ) {
-			const names = Object.keys( fieldMessages );
-			names.forEach( ( name ) => setFieldError( name, errors[ name ] ?? '' ) );
-			const first = names.find( ( name ) => errors[ name ] );
+			fieldNames.forEach( ( name ) => setFieldError( name, errors[ name ] ?? '' ) );
+			const first = fieldNames.find( ( name ) => errors[ name ] );
 			if ( first ) {
 				field( first ).focus();
 			}
@@ -85,12 +139,15 @@
 				} );
 			result.dataset.tone = tone;
 			result.replaceChildren( ...lines );
+			setState( tone === 'error' ? 'error' : 'sent' );
+			result.scrollIntoView( { block: 'nearest' } );
 		}
 
 		// aria-disabled keeps keyboard focus on the button, which "disabled" would drop.
 		function setSending( value ) {
 			sending = value;
 			submitButton.textContent = value ? text.sending : text.send;
+			form.setAttribute( 'aria-busy', String( value ) );
 			[ submitButton, sampleButton ].forEach( ( button ) =>
 				button.setAttribute( 'aria-disabled', String( value ) )
 			);
@@ -135,13 +192,16 @@
 			}
 
 			clearResult();
-			const invalid = Object.keys( fieldMessages ).filter( ( name ) => ! field( name ).validity.valid );
-			showFieldErrors( Object.fromEntries( invalid.map( ( name ) => [ name, fieldMessages[ name ] ] ) ) );
+			const invalid = fieldNames.filter( ( name ) => ! field( name ).validity.valid );
+			const errors = Object.fromEntries( invalid.map( ( name ) => [ name, fieldMessages[ name ] ] ) );
 			if ( invalid.length ) {
 				showResult( 'error', text.check );
+				showFieldErrors( errors );
 				return;
 			}
+			showFieldErrors( {} );
 
+			setState( 'sending' );
 			setSending( true );
 			try {
 				await send( Object.fromEntries( new FormData( form ) ) );
@@ -155,6 +215,9 @@
 				setFieldError( event.target.name, '' );
 			}
 			updateEstimate();
+			if ( ! sending ) {
+				updateReadyState();
+			}
 		} );
 
 		sampleButton.addEventListener( 'click', () => {
@@ -176,10 +239,12 @@
 			} );
 			clearResult();
 			updateEstimate();
+			updateReadyState();
 		} );
 
 		// The browser may have restored earlier choices.
 		updateEstimate();
+		updateReadyState();
 		submitButton.disabled = false;
 		sampleButton.disabled = false;
 	}

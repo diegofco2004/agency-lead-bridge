@@ -8,6 +8,7 @@
 	--alb-accent-dark: #084a41;
 	--alb-tint: #edf5f3;
 	--alb-error: #b3261e;
+	--alb-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 	box-sizing: border-box;
 	width: 100%;
@@ -137,7 +138,8 @@
 	font-weight: 600;
 }
 
-.agency-lead-bridge .agency-lead-bridge__trap {
+.agency-lead-bridge .agency-lead-bridge__trap,
+.agency-lead-bridge .agency-lead-bridge__sr {
 	position: absolute;
 	width: 1px;
 	height: 1px;
@@ -147,6 +149,7 @@
 }
 
 .agency-lead-bridge .agency-lead-bridge__estimate {
+	position: relative;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: baseline;
@@ -210,14 +213,35 @@
 	opacity: 0.7;
 }
 
+/* Outlined until every required field is filled in, solid with an arrow once it is ready to send. */
+.agency-lead-bridge [data-state="empty"] [data-role="submit"]:not(:hover),
+.agency-lead-bridge [data-state="sent"] [data-role="submit"]:not(:hover) {
+	color: var(--alb-accent);
+	background: #fff;
+}
+
+.agency-lead-bridge [data-state="ready"] [data-role="submit"]::after {
+	margin-inline-start: 0.5rem;
+	content: "\2192" / "";
+}
+
+.agency-lead-bridge [data-state="sending"] [data-role="submit"] {
+	color: #fff;
+	background: var(--alb-accent-dark);
+	cursor: progress;
+	opacity: 1;
+}
+
 /* The live region has to exist before it gets content, so it only leaves the grid while empty. */
 .agency-lead-bridge .agency-lead-bridge__result:not(:empty) {
 	display: grid;
 	gap: 0.5rem;
 	justify-items: start;
-	padding: 1rem;
+	position: relative;
+	padding: 1rem 1rem 1rem 3.25rem;
 	border: 1px solid currentcolor;
 	border-radius: 0.5rem;
+	scroll-margin-block: 1rem;
 }
 
 .agency-lead-bridge .agency-lead-bridge__result:empty {
@@ -259,4 +283,50 @@
 
 .agency-lead-bridge [data-tone="error"] .agency-lead-bridge__badge {
 	background: #8c1d18;
+}
+
+/* A symbol for each outcome, so the message doesn't rely on color. */
+.agency-lead-bridge .agency-lead-bridge__result[data-tone]::before {
+	position: absolute;
+	top: 1rem;
+	left: 1rem;
+	display: grid;
+	width: 1.5rem;
+	height: 1.5rem;
+	place-items: center;
+	border: 2px solid currentcolor;
+	border-radius: 50%;
+	font-size: 0.875rem;
+	font-weight: 700;
+	line-height: 1;
+	content: "\2713" / "";
+}
+
+.agency-lead-bridge .agency-lead-bridge__result[data-tone="simulated"]::before {
+	content: "i" / "";
+}
+
+.agency-lead-bridge .agency-lead-bridge__result[data-tone="error"]::before {
+	content: "!" / "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.agency-lead-bridge .agency-lead-bridge__button {
+		transition: transform 0.15s var(--alb-ease);
+	}
+
+	.agency-lead-bridge .agency-lead-bridge__button:not([aria-disabled="true"]):active {
+		transform: scale(0.985);
+	}
+
+	.agency-lead-bridge .agency-lead-bridge__result[data-tone] {
+		animation: agency-lead-bridge-result 0.2s var(--alb-ease);
+	}
+}
+
+@keyframes agency-lead-bridge-result {
+	from {
+		opacity: 0;
+		transform: translateY(0.375rem);
+	}
 }

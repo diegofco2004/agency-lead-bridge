@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- The form now asks for the service and time frame first and shows the estimate right below them.
+- The estimate counts from the old price to the new one. Screen readers only hear the final price, and reduced motion skips the count.
+- The form has distinct empty, ready, sending, sent and error states, and scrolls the result into view.
+- After an error, focus goes to the first field with a problem in the order shown on screen.
+- Screen readers no longer hear the same estimate again while someone types.
+
 ## 1.0.0
 
 First release.

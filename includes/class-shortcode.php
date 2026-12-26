@@ -75,7 +75,7 @@ final class Shortcode {
 		ob_start();
 		?>
 		<div class="agency-lead-bridge">
-			<form class="agency-lead-bridge__form" method="post" novalidate aria-labelledby="<?php echo esc_attr( $id ); ?>-title" data-config="<?php echo esc_attr( (string) wp_json_encode( $this->script_config() ) ); ?>">
+			<form class="agency-lead-bridge__form" method="post" novalidate data-state="empty" aria-labelledby="<?php echo esc_attr( $id ); ?>-title" data-config="<?php echo esc_attr( (string) wp_json_encode( $this->script_config() ) ); ?>">
 				<h2 class="agency-lead-bridge__title" id="<?php echo esc_attr( $id ); ?>-title"><?php esc_html_e( 'Get your self-pay estimate', 'agency-lead-bridge' ); ?></h2>
 				<p class="agency-lead-bridge__notice">
 					<?php
@@ -89,12 +89,6 @@ final class Shortcode {
 				<button type="button" class="agency-lead-bridge__button agency-lead-bridge__button--secondary" data-role="sample" disabled><?php esc_html_e( 'Fill sample lead', 'agency-lead-bridge' ); ?></button>
 
 				<div class="agency-lead-bridge__grid">
-					<?php
-					$this->input( $id, 'name', __( 'Name', 'agency-lead-bridge' ), 'text', 'name', $limits['name'] );
-					$this->input( $id, 'email', __( 'Email', 'agency-lead-bridge' ), 'email', 'email', $limits['email'] );
-					$this->input( $id, 'phone', __( 'Phone', 'agency-lead-bridge' ), 'tel', 'tel-national', $limits['phone'] );
-					$this->input( $id, 'zipCode', __( 'ZIP code', 'agency-lead-bridge' ), 'text', 'postal-code', $limits['zipCode'] );
-					?>
 					<div class="agency-lead-bridge__field">
 						<label class="agency-lead-bridge__label" for="<?php echo esc_attr( $id ); ?>-serviceType"><?php esc_html_e( 'Service', 'agency-lead-bridge' ); ?></label>
 						<select class="agency-lead-bridge__input" id="<?php echo esc_attr( $id ); ?>-serviceType" name="serviceType" required aria-describedby="<?php echo esc_attr( $id ); ?>-serviceType-error">
@@ -117,6 +111,22 @@ final class Shortcode {
 					</div>
 				</div>
 
+				<?php // The visible price can count up or down, so screen readers get their own copy with the final value only. ?>
+				<div class="agency-lead-bridge__estimate" role="status">
+					<span class="agency-lead-bridge__estimate-label"><?php esc_html_e( 'Your self-pay estimate', 'agency-lead-bridge' ); ?></span>
+					<span class="agency-lead-bridge__estimate-value" data-role="estimate" aria-hidden="true"><?php esc_html_e( 'Choose a service and a time frame', 'agency-lead-bridge' ); ?></span>
+					<span class="agency-lead-bridge__sr" data-role="estimate-final"><?php esc_html_e( 'Choose a service and a time frame', 'agency-lead-bridge' ); ?></span>
+				</div>
+
+				<div class="agency-lead-bridge__grid">
+					<?php
+					$this->input( $id, 'name', __( 'Name', 'agency-lead-bridge' ), 'text', 'name', $limits['name'] );
+					$this->input( $id, 'email', __( 'Email', 'agency-lead-bridge' ), 'email', 'email', $limits['email'] );
+					$this->input( $id, 'phone', __( 'Phone', 'agency-lead-bridge' ), 'tel', 'tel-national', $limits['phone'] );
+					$this->input( $id, 'zipCode', __( 'ZIP code', 'agency-lead-bridge' ), 'text', 'postal-code', $limits['zipCode'] );
+					?>
+				</div>
+
 				<div class="agency-lead-bridge__field">
 					<label class="agency-lead-bridge__label" for="<?php echo esc_attr( $id ); ?>-message"><?php esc_html_e( 'Message (optional)', 'agency-lead-bridge' ); ?></label>
 					<p class="agency-lead-bridge__hint" id="<?php echo esc_attr( $id ); ?>-message-hint"><?php esc_html_e( 'Please do not include medical details or health records.', 'agency-lead-bridge' ); ?></p>
@@ -128,11 +138,6 @@ final class Shortcode {
 				<div class="agency-lead-bridge__trap" aria-hidden="true">
 					<label for="<?php echo esc_attr( $id ); ?>-companyWebsite"><?php esc_html_e( 'Leave this field empty', 'agency-lead-bridge' ); ?></label>
 					<input type="text" id="<?php echo esc_attr( $id ); ?>-companyWebsite" name="companyWebsite" tabindex="-1" autocomplete="off">
-				</div>
-
-				<div class="agency-lead-bridge__estimate" role="status">
-					<span class="agency-lead-bridge__estimate-label"><?php esc_html_e( 'Your self-pay estimate', 'agency-lead-bridge' ); ?></span>
-					<span class="agency-lead-bridge__estimate-value" data-role="estimate"><?php esc_html_e( 'Choose a service and a time frame', 'agency-lead-bridge' ); ?></span>
 				</div>
 
 				<button type="submit" class="agency-lead-bridge__button" data-role="submit" disabled><?php esc_html_e( 'Send request', 'agency-lead-bridge' ); ?></button>
@@ -196,6 +201,8 @@ final class Shortcode {
 				/* translators: 1: lowest price, 2: highest price. */
 				'range'     => __( '%1$s to %2$s', 'agency-lead-bridge' ),
 				'choose'    => __( 'Choose a service and a time frame', 'agency-lead-bridge' ),
+				'service'   => __( 'Now choose a service', 'agency-lead-bridge' ),
+				'urgency'   => __( 'Now choose a time frame', 'agency-lead-bridge' ),
 				'send'      => __( 'Send request', 'agency-lead-bridge' ),
 				'sending'   => __( 'Sending…', 'agency-lead-bridge' ),
 				'live'      => __( 'Live', 'agency-lead-bridge' ),
