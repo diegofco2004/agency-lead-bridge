@@ -5,10 +5,10 @@ A WordPress plugin that gives visitors an instant price range and sends each lea
 **The problem:** small service businesses lose leads when a form only sends an email, and visitors leave when they can't see a price. This plugin shows the price first, checks every lead on the server, and never tells a visitor their request was delivered when it wasn't.
 
 - **Live demo:** https://live-peak-sports-rehab.pantheonsite.io
-- **Video:** TODO
-- **Sister project:** Apex Climate Systems (Next.js), TODO
+- **Demo theme:** [peak-sports-rehab-theme](https://github.com/diegofco2004/peak-sports-rehab-theme)
+- **Sister project:** Apex Climate Systems (Next.js), [demo](https://apex-climate-seven.vercel.app/) and [code](https://github.com/diegofco2004/apex-climate). Both projects send leads with the same schema to the same Make and Google Sheets flow.
 
-> Pantheon shows a notice before sandbox sites. Press **Continue** to open the demo.
+> Pantheon shows a notice before sandbox sites. Press **Continue** to open the demo. The sandbox is temporary, but the plugin installs on any compatible WordPress site from its `.zip` file.
 
 Peak Sports Rehab is a fictional clinic. Please use the form's **Fill sample lead** button instead of real details.
 
@@ -136,6 +136,8 @@ git archive --format=zip --prefix=agency-lead-bridge/ --output="$HOME/Downloads/
 ```
 
 ## Dev, Test and Live on Pantheon
+
+**Checked so far:** the project was deployed from Dev to Test to Live on Pantheon. A real submission from Live was accepted by Make with HTTP 200 and reached Google Sheets.
 
 - **Code moves up:** commit to Dev, then deploy to Test, then to Live.
 - **The database is cloned** between environments, usually from Live down to Dev or Test. A webhook URL saved on the settings page would be cloned too, and so would the lead log.
