@@ -12,6 +12,16 @@ A WordPress plugin that gives visitors an instant price range and sends each lea
 
 Peak Sports Rehab is a fictional clinic. Please use the form's **Fill sample lead** button instead of real details.
 
+## Screenshots
+
+![Home page of the Peak Sports Rehab demo, with an illustrated runner and a button to get an estimate](docs/home.jpg)
+
+The form shows the price range before the visitor sends anything.
+
+![Lead form filled with sample data, showing an estimate of $140 to $220](docs/estimate.jpg)
+
+![Services section with a price range and a bar for each service](docs/services.jpg)
+
 ## How it works
 
 ```mermaid
