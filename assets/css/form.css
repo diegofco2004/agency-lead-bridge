@@ -210,7 +210,7 @@
 	opacity: 0.7;
 }
 
-/* The live region has to exist before it gets content, so it is only collapsed while empty. */
+/* The live region has to exist before it gets content, so it only leaves the grid while empty. */
 .agency-lead-bridge .agency-lead-bridge__result:not(:empty) {
 	display: grid;
 	gap: 0.5rem;
@@ -221,7 +221,7 @@
 }
 
 .agency-lead-bridge .agency-lead-bridge__result:empty {
-	margin-top: -1.25rem;
+	position: absolute;
 }
 
 .agency-lead-bridge .agency-lead-bridge__result p {

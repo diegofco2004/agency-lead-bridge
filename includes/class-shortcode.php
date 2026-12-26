@@ -63,7 +63,7 @@ final class Shortcode {
 	public function render(): string {
 		$services = Services::all();
 		if ( array() === $services ) {
-			return '<p>' . esc_html__( 'The request form is not available right now.', 'agency-lead-bridge' ) . '</p>';
+			return '<p>' . esc_html__( 'The estimate form is not available right now.', 'agency-lead-bridge' ) . '</p>';
 		}
 
 		$this->enqueue_assets();
@@ -76,7 +76,7 @@ final class Shortcode {
 		?>
 		<div class="agency-lead-bridge">
 			<form class="agency-lead-bridge__form" method="post" novalidate aria-labelledby="<?php echo esc_attr( $id ); ?>-title" data-config="<?php echo esc_attr( (string) wp_json_encode( $this->script_config() ) ); ?>">
-				<h2 class="agency-lead-bridge__title" id="<?php echo esc_attr( $id ); ?>-title"><?php esc_html_e( 'Request an appointment', 'agency-lead-bridge' ); ?></h2>
+				<h2 class="agency-lead-bridge__title" id="<?php echo esc_attr( $id ); ?>-title"><?php esc_html_e( 'Get your self-pay estimate', 'agency-lead-bridge' ); ?></h2>
 				<p class="agency-lead-bridge__notice">
 					<?php
 					/* translators: %s: business name. */

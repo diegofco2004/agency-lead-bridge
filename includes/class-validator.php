@@ -36,7 +36,7 @@ final class Validator {
 			'phone'       => __( 'Enter a 10-digit US phone number.', 'agency-lead-bridge' ),
 			'zipCode'     => __( 'Enter a 5-digit US ZIP code.', 'agency-lead-bridge' ),
 			'serviceType' => __( 'Choose a service.', 'agency-lead-bridge' ),
-			'urgency'     => __( 'Choose how soon you need an appointment.', 'agency-lead-bridge' ),
+			'urgency'     => __( 'Choose how soon you would like to start.', 'agency-lead-bridge' ),
 			'message'     => __( 'Keep your message to 1,000 characters or fewer.', 'agency-lead-bridge' ),
 		);
 	}
